@@ -1,0 +1,174 @@
+---
+import { juegos } from "../data/juegos.js";
+import Layout from "../layouts/Layout.astro";
+
+const juegoInicial = juegos[0];
+---
+
+<Layout title={`${juegoInicial.nombre} | Catálogo PS2`}>
+  <main class="detalle-contenedor">
+    <a href="/" class="btn-volver">← Volver al inicio</a>
+
+    <section class="tarjeta-detalle">
+      <div class="imagen-caja">
+        <img
+          id="juego-imagen"
+          src={juegoInicial.imagen}
+          alt={juegoInicial.nombre}
+          class="portada-juego"
+        />
+      </div>
+
+      <div class="info-juego">
+        <div class="meta-datos">
+          <span id="juego-categoria" class="badge-categoria">{juegoInicial.categoria}</span>
+          <span id="juego-anio" class="anio-juego">{juegoInicial.anio}</span>
+        </div>
+
+        <h1 id="juego-nombre" class="titulo-juego">{juegoInicial.nombre}</h1>
+        <p id="juego-descripcion" class="descripcion-juego">{juegoInicial.descripcion}</p>
+
+        <a
+          id="juego-descarga"
+          href={juegoInicial.descarga}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-descarga"
+        >
+          Descargar juego
+        </a>
+        <p id="juego-aviso" class="aviso-descarga" style="display: none;">
+          Enlace de descarga no disponible por ahora.
+        </p>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<!-- Pasamos el arreglo juegos al script del navegador -->
+<script define:vars={{ juegos }}>
+  // 1. Leemos el ?id= de la URL actual en el navegador
+  const params = new URLSearchParams(window.location.search);
+  const idUrl = params.get("id");
+
+  // 2. Buscamos el juego que coincida con ese id; si no hay, usamos el primero
+  const juegoActual = juegos.find((item) => String(item.id) === idUrl) || juegos[0];
+
+  // 3. Actualizamos los elementos de la página con los datos del juego elegido
+  document.getElementById("juego-nombre").textContent = juegoActual.nombre;
+  document.getElementById("juego-categoria").textContent = juegoActual.categoria;
+  document.getElementById("juego-anio").textContent = juegoActual.anio;
+  document.getElementById("juego-descripcion").textContent = juegoActual.descripcion;
+
+  const imgEl = document.getElementById("juego-imagen");
+  imgEl.src = juegoActual.imagen;
+  imgEl.alt = juegoActual.nombre;
+
+  const btnDescarga = document.getElementById("juego-descarga");
+  const avisoDescarga = document.getElementById("juego-aviso");
+
+  if (juegoActual.descarga && juegoActual.descarga !== "#") {
+    btnDescarga.href = juegoActual.descarga;
+    btnDescarga.style.display = "inline-block";
+    avisoDescarga.style.display = "none";
+  } else {
+    btnDescarga.style.display = "none";
+    avisoDescarga.style.display = "block";
+  }
+</script>
+
+<style>
+  .detalle-contenedor {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    color: #f8fafc;
+  }
+
+  .btn-volver {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    color: #38bdf8;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .btn-volver:hover {
+    text-decoration: underline;
+  }
+
+  .tarjeta-detalle {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 2rem;
+    background-color: #162338;
+    border: 1px solid #204983;
+    border-radius: 14px;
+    padding: 1.5rem;
+    align-items: center;
+  }
+
+  .portada-juego {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: 10px;
+    display: block;
+  }
+
+  .meta-datos {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .badge-categoria {
+    background-color: #204983;
+    color: #e0f2fe;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+  }
+
+  .anio-juego {
+    color: #38bdf8;
+    font-weight: bold;
+  }
+
+  .titulo-juego {
+    margin: 0 0 1rem 0;
+    font-size: 1.8rem;
+  }
+
+  .descripcion-juego {
+    line-height: 1.6;
+    color: #cbd5e1;
+    margin-bottom: 1.5rem;
+  }
+
+  .btn-descarga {
+    display: inline-block;
+    background-color: #38bdf8;
+    color: #0f172a;
+    font-weight: bold;
+    text-decoration: none;
+    padding: 0.7rem 1.3rem;
+    border-radius: 8px;
+  }
+
+  .btn-descarga:hover {
+    background-color: #7dd3fc;
+  }
+
+  .aviso-descarga {
+    color: #94a3b8;
+    font-style: italic;
+  }
+
+  @media (max-width: 700px) {
+    .tarjeta-detalle {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

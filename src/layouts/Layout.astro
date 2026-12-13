@@ -1,3 +1,9 @@
+---
+import Footer from "../components/Footer.astro";
+import Navbar from "../components/Navbar.astro";
+import TargetaJuego from "../components/TargetaJuego.astro";
+---
+
 <!doctype html>
 <html lang="en">
 	<head>
@@ -9,7 +15,10 @@
 		<title>Astro Basics</title>
 	</head>
 	<body>
+		<Navbar/>
 		<slot />
+		<TargetaJuego/>
+		<Footer/>
 	</body>
 </html>
 

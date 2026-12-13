@@ -1,0 +1,285 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { juegos } from '../data/juegos.js';
+
+// Obtenemos las categorias sin repetir usando un ciclo for clasico
+const categorias = [];
+for (let i = 0; i < juegos.length; i = i + 1) {
+  const categoriaActual = juegos[i].categoria;
+  let yaExiste = false;
+
+  for (let j = 0; j < categorias.length; j = j + 1) {
+    if (categorias[j] === categoriaActual) {
+      yaExiste = true;
+    }
+  }
+
+  if (!yaExiste) {
+    categorias.push(categoriaActual);
+  }
+}
+---
+
+<Layout>
+  <section class="apartado-categorias">
+    <div class="cabecera-categorias">
+      <h1 class="titulo-categorias">Categorías PS2</h1>
+      <p class="subtitulo-categorias">Selecciona una categoría para ver los juegos disponibles.</p>
+
+      <div class="lista-botones-categoria">
+        <button type="button" class="boton-categoria activo" data-categoria="Todas">
+          Todas ({juegos.length})
+        </button>
+
+        {(() => {
+          const botones = [];
+          for (let i = 0; i < categorias.length; i = i + 1) {
+            botones.push(
+              <button
+                type="button"
+                class="boton-categoria"
+                data-categoria={categorias[i]}
+              >
+                {categorias[i]}
+              </button>
+            );
+          }
+          return botones;
+        })()}
+      </div>
+    </div>
+
+    <div class="rejilla-juegos-categoria">
+      {(() => {
+        const tarjetas = [];
+        for (let i = 0; i < juegos.length; i = i + 1) {
+          const juego = juegos[i];
+          tarjetas.push(
+            <article class="tarjeta-categoria" data-categoria={juego.categoria}>
+              <div class="caja-portada">
+                <img
+                  src={juego.imagen}
+                  alt={juego.nombre}
+                  class="portada-juego"
+                />
+              </div>
+
+              <div class="cuerpo-tarjeta">
+                <div class="fila-meta">
+                  <span class="etiqueta-genero">{juego.categoria}</span>
+                  <span class="texto-anio">{juego.anio}</span>
+                </div>
+
+                <h2 class="nombre-juego">{juego.nombre}</h2>
+                <p class="resumen-juego">{juego.descripcion}</p>
+
+                <a href={`/verjuego?id=${juego.id}`} class="boton-ver">Ver juego</a>
+              </div>
+            </article>
+          );
+        }
+        return tarjetas;
+      })()}
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Filtramos las tarjetas segun la categoria elegida con un ciclo for
+  const botones = document.querySelectorAll('.boton-categoria');
+  const tarjetas = document.querySelectorAll('.tarjeta-categoria');
+
+  for (let i = 0; i < botones.length; i = i + 1) {
+    const botonActual = botones[i];
+
+    botonActual.addEventListener('click', function () {
+      const categoriaElegida = botonActual.getAttribute('data-categoria');
+
+      // Quitamos la clase activo de todos los botones
+      for (let k = 0; k < botones.length; k = k + 1) {
+        botones[k].classList.remove('activo');
+      }
+
+      // Marcamos el boton seleccionado
+      botonActual.classList.add('activo');
+
+      // Mostramos u ocultamos cada tarjeta
+      for (let j = 0; j < tarjetas.length; j = j + 1) {
+        const tarjetaActual = tarjetas[j];
+
+        if (tarjetaActual instanceof HTMLElement) {
+          const categoriaTarjeta = tarjetaActual.getAttribute('data-categoria');
+
+          if (categoriaElegida === 'Todas' || categoriaTarjeta === categoriaElegida) {
+            tarjetaActual.style.display = 'flex';
+          } else {
+            tarjetaActual.style.display = 'none';
+          }
+        }
+      }
+    });
+  }
+</script>
+
+<style>
+  /* Apartado principal de categorias */
+  .apartado-categorias {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  .cabecera-categorias {
+    background-color: #16162a;
+    border: 1px solid #2b2b4f;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+
+  .titulo-categorias {
+    margin: 0 0 8px 0;
+    font-size: 30px;
+    color: #ffffff;
+  }
+
+  .subtitulo-categorias {
+    margin: 0 0 18px 0;
+    font-size: 14px;
+    color: #94a3b8;
+  }
+
+  .lista-botones-categoria {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .boton-categoria {
+    background-color: #222240;
+    color: #e2e8f0;
+    border: 1px solid #383866;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .boton-categoria:hover {
+    border-color: #3b82f6;
+    color: #ffffff;
+  }
+
+  .boton-categoria.activo {
+    background-color: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+  }
+
+  /* Cuadricula de juegos */
+  .rejilla-juegos-categoria {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .tarjeta-categoria {
+    background-color: #16162a;
+    border: 1px solid #2b2b4f;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tarjeta-categoria:hover {
+    border-color: #3b82f6;
+  }
+
+  .caja-portada {
+    height: 220px;
+    background-color: #0e0e1c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .portada-juego {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .cuerpo-tarjeta {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .fila-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .etiqueta-genero {
+    background-color: #1e3a8a;
+    color: #93c5fd;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .texto-anio {
+    font-size: 13px;
+    font-weight: bold;
+    color: #38bdf8;
+  }
+
+  .nombre-juego {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    color: #ffffff;
+  }
+
+  .resumen-juego {
+    margin: 0 0 18px 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: #cbd5e1;
+    flex: 1;
+  }
+
+  .enlace-detalle {
+    display: inline-block;
+    text-align: center;
+    background-color: #2563eb;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .enlace-detalle:hover {
+    background-color: #1d4ed8;
+  }
+
+  @media (max-width: 900px) {
+    .rejilla-juegos-categoria {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .rejilla-juegos-categoria {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
